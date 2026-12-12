@@ -17,7 +17,6 @@ export default function LoginForm() {
     const handleRequestLogin = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         setError('');
-
         const parsed = loginRequestSchema.safeParse({ email });
         if (!parsed.success) {
             showToast.error(getFirstIssue(parsed.error), toastOptions);

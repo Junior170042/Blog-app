@@ -1,36 +1,35 @@
 import "server-only";
 import { NextRequest } from 'next/server';
-import { Role, UserPayload, UserRole } from '@/app/types';
-import { getErrorMessage } from '@/app/lib/utils';
 import { verifyJwt } from '@/app/lib/auth/jwt';
 import { envVars } from "@/app/lib/env";
+import { Role, UserPayload, UserRole } from "@/app/types";
+type AuthResult =
+    | { ok: true; userId: string; userRole: Role }
+    | { ok: false; status: 401 | 403; error: string };
 
 export async function requireRole(
     req: NextRequest,
     roles: Role[]
-) {
+): Promise<AuthResult> {
     try {
         const accessToken = req.headers.get('Authorization')?.split('Bearer ')[1];
         if (!accessToken) {
-            return { error: "Unauthorized" }
+            return { ok: false, status: 401, error: "Unauthorized" }
         }
 
         const { userId, userRole } = await verifyJwt<UserPayload>(accessToken, envVars.jwtAccessSecret);
 
         if (!userId || !userRole || userId === "" || userRole === "") {
-            return { error: "Unauthorized" }
+            return { ok: false, status: 401, error: "Unauthorized" }
         }
 
-        const currentRole = UserRole[(userRole.toUpperCase() as keyof typeof UserRole)]
-
-
-        if (!roles.includes(currentRole)) {
-            return { error: "Unauthorized" }
+        if (!Object.values(roles).includes(userRole as UserRole)) {
+            return { ok: false, status: 403, error: "Forbidden" }
         }
 
-        return { userId, userRole }
+        return { ok: true, userId, userRole: userRole as Role };
 
-    } catch (error: unknown) {
-        return { error: getErrorMessage(error, "Verifying role") }
+    } catch {
+        return { ok: false, status: 401, error: "Unauthorized" }
     }
 }

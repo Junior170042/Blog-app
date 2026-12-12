@@ -8,12 +8,10 @@ import { handleError } from "../../api_helpers";
 export async function PUT(req: NextRequest) {
     try {
         const isallowed = await requireRole(req, [UserRole.USER, UserRole.ADMIN]);
-        if (isallowed.error) {
-            return NextResponse.json({ success: false, error: isallowed.error }, { status: 403 });
+        if (!isallowed.ok) {
+            return NextResponse.json({ success: false, error: isallowed.error }, { status: isallowed.status });
         }
-        if (!isallowed.userId || !isallowed.userRole) {
-            return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 403 });
-        }
+
         const { postId, title, content } = await req.json();
 
         if (!postId || postId === "" || !title || title === "" || !content || content === "") return NextResponse.json({ success: false, error: "Post id, title and content are required!" }, { status: 400 });
@@ -21,7 +19,7 @@ export async function PUT(req: NextRequest) {
         if (isallowed.userRole !== UserRole.ADMIN) {
             const currentPost = await PostService.getPostById(postId);
             if (!currentPost?.id) return NextResponse.json({ success: false, error: "Post not found!" }, { status: 404 });
-            if (currentPost.userId !== isallowed.userId) return NextResponse.json({ success: false, error: "Unauthorized!" }, { status: 401 });
+            if (currentPost.userId !== isallowed.userId) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
         }
         const post = await PostService.updatePost(postId, { title, content });
         if (!post?.id) return NextResponse.json({ success: false, error: "Post not found!" }, { status: 404 });

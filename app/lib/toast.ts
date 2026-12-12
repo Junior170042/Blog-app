@@ -1,4 +1,4 @@
-import { ToastOptions } from "nextjs-toast-notify";
+import type { ToastOptions } from "nextjs-toast-notify";
 
 export const toastOptions: ToastOptions = {
     duration: 2000,

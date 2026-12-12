@@ -1,5 +1,5 @@
-import { PopulatedPost } from "../api/db/schema";
-import { isEmail } from "./validations/auth.schema";
+import type { PopulatedPost } from "@/app/api/db/schema";
+import { isEmail } from "@/app/lib/validations/auth.schema";
 
 export const isPostLikedByUser = (post: PopulatedPost, userId: string) => {
     return post.reactions?.some((reaction) => reaction.userId === userId);

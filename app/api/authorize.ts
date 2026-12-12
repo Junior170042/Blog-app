@@ -1,4 +1,4 @@
-"server-only";
+import "server-only";
 import { NextRequest } from 'next/server';
 import { Role, UserPayload, UserRole } from '@/app/types';
 import { getErrorMessage } from '@/app/lib/utils';

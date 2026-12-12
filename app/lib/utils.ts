@@ -36,17 +36,5 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 
-export const publicRoutes = [
-  "/login",
-  "/",
-  "/forbidden"
-]
-
-export const RoutesRoles = {
-  user: ["/create-post"],
-  admin: ["/dashboard",]
-}
-
-
 
 

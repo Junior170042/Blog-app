@@ -1,5 +1,17 @@
 import { UserRole } from "@/app/types";
-import { publicRoutes, RoutesRoles } from "@/app/lib/utils";
+
+
+export const publicRoutes = [
+    "/login",
+    "/",
+    "/forbidden"
+]
+
+export const RoutesRoles = {
+    user: ["/create-post"],
+    admin: ["/dashboard",]
+}
+
 
 export function isRoleAllowed({ role, path }: { role: string, path: string }) {
     return RoutesRoles[role as keyof typeof RoutesRoles].includes(path);

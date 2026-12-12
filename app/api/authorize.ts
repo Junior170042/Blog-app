@@ -1,8 +1,10 @@
+"server-only";
 import { NextRequest } from 'next/server';
-import { Role, UserRole } from '../types';
-import { getErrorMessage } from '../components/lib/utils';
-import jwt from 'jsonwebtoken';
-const JWT_SECRET_KEY = process.env.JWT_SECRET_KEY!;
+import { Role, UserPayload, UserRole } from '@/app/types';
+import { getErrorMessage } from '@/app/lib/utils';
+import { verifyJwt } from '@/app/lib/auth/jwt';
+import { envVars } from "@/app/lib/env";
+
 export async function requireRole(
     req: NextRequest,
     roles: Role[]
@@ -13,7 +15,7 @@ export async function requireRole(
             return { error: "Unauthorized" }
         }
 
-        const { userId, userRole } = jwt.verify(accessToken, JWT_SECRET_KEY!) as { userId: string, userRole: string };
+        const { userId, userRole } = await verifyJwt<UserPayload>(accessToken, envVars.jwtAccessSecret);
 
         if (!userId || !userRole || userId === "" || userRole === "") {
             return { error: "Unauthorized" }

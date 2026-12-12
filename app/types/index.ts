@@ -7,6 +7,18 @@ export interface Post {
     };
     created_at: Date | string;
 }
+
+export type UserPayload = {
+    userId: string;
+    userRole: string;
+}
+
+export type VerificationTokenPayload = {
+    email: string;
+    code: string;
+    expireAt: number;
+    requestedAt: number;
+}
 export type User = {
     id: string;
     name: string;
@@ -35,13 +47,4 @@ export type ApiResponse<T> = {
 
 export type Role = UserRole.USER | UserRole.ADMIN;
 
-export type ValidateLoginResult = {
-    isValid: boolean;
-    errors: {
-        email?: string;
-        password?: string;
-        name?: string;
-        confirmPassword?: string;
-    };
-}
 

@@ -10,13 +10,13 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
 import { LogOut, LayoutDashboard, PlusSquare, Home, User as UserIcon } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "@/app/context/AuthContext";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { useCallback } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { UserRoles } from "./lib/utils";
 import Image from "next/image";
+import { UserRole } from "@/app/types";
 
 export default function Navbar() {
     const { user, logout } = useAuth();
@@ -83,7 +83,7 @@ export default function Navbar() {
                                         {user.email}
                                     </DropdownMenuLabel>
                                     <DropdownMenuSeparator />
-                                    {user.userRole === UserRoles.ADMIN && (
+                                    {user.userRole === UserRole.ADMIN && (
                                         <DropdownMenuItem onClick={() => router.push("/dashboard")}>
                                             <LayoutDashboard className="mr-2 h-4 w-4" />
                                             <span>Dashboard</span>

@@ -4,7 +4,7 @@ import React, { useEffect } from "react";
 import type { NewPostReaction, NewComment, Comment, NewPost, PopulatedPost, PopulatedComment, PostReaction, PopulatedReaction } from "@/app/api/db/schema/index";
 import type { ApiResponse } from "../types/index";
 import { useAuth } from "./AuthContext";
-import { getErrorMessage } from "../components/lib/utils";
+import { getErrorMessage } from "../lib/utils";
 import { useFetchWithAuth } from "../hooks/fetchWithAuth";
 
 //postContext.tsx

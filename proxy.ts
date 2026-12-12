@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkUserLevel, isPublicRoute, isRoleAllowed } from './lib/utils';
-import { UserRole } from './app/types';
+import { UserRole } from '@/app/types';
+import { checkUserLevel, isPublicRoute, isRoleAllowed } from '@/app/lib/auth/routes';
 
 export async function proxy(req: NextRequest) {
     const { pathname } = req.nextUrl;

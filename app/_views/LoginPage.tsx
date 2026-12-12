@@ -1,6 +1,6 @@
 "use client";
 import { motion, AnimatePresence } from 'framer-motion';
-import LoginForm from '../components/auth/LoginForm';
+import LoginForm from '@/app/components/auth/LoginForm';
 import Image from 'next/image';
 
 export default function LoginPage() {

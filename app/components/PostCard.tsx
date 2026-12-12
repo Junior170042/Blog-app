@@ -1,15 +1,15 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, Heart, MessageCircle, Pencil, Send, Trash, User, X } from 'lucide-react';
-import { getPostReactionId, isPostBelongsToUser, isPostCommentedByUser, isPostLikedByUser } from '../utils/helpers';
+import { getPostReactionId, isPostBelongsToUser, isPostCommentedByUser, isPostLikedByUser } from '@/app/lib/post';
 import { Card, CardHeader, CardContent, CardFooter } from "@/app/components/ui/card";
 import { Button } from "@/app/components/ui/button";
-import { useAuth } from '../context/AuthContext';
-import { usePostContext } from '../context/postContext';
+import { useAuth } from '@/app/context/AuthContext';
+import { usePostContext } from '@/app/context/postContext';
 import { useCallback, useState } from 'react';
-import { PopulatedPost } from '../api/db/schema';
+import { PopulatedPost } from '@/app/api/db/schema';
 import Image from 'next/image';
 import Link from 'next/link';
-import { normalizeImageSrc } from './lib/utils';
+import { normalizeImageSrc } from '@/app/lib/utils';
 interface PostCardProps {
     post: PopulatedPost;
 }

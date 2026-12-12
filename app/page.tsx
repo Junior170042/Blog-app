@@ -1,4 +1,5 @@
-import HomePage from "./pages/HomePage";
+import HomePage from "@/app/_views/HomePage";
+
 
 export default function Home() {
   return (

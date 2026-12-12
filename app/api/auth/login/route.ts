@@ -1,27 +1,21 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { generateTokens, handleError, setRefreshTokenCookie, setRoleAndSessionCookie } from '../../api_helpers';
-import { isEmail } from '@/app/utils/validator';
+import { loginSchema, getFirstIssue } from '@/app/lib/validations/auth.schema';
 import * as UserServices from '@/app/api/services/user.service';
 import { User } from '@/app/types';
+import { validateRateLimit } from '@/app/lib/rate-limit';
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
     try {
-        const body = await req.json();
-        const { email, code } = body;
-
-        if (!isEmail(email)) {
+        validateRateLimit(req, "login", { limit: 5, windowMs: 60 * 1000 });
+        const parsed = loginSchema.safeParse(await req.json().catch(() => null));
+        if (!parsed.success) {
             return NextResponse.json(
-                { success: false, error: 'Invalid email address!' },
-                { status: 401 }
-            );
-        }
-
-        if (!code) {
-            return NextResponse.json(
-                { success: false, error: 'The verification code is required!' },
+                { success: false, error: getFirstIssue(parsed.error) },
                 { status: 400 }
             );
         }
+        const { email, code } = parsed.data;
 
         const user = await UserServices.login(email, code);
 
@@ -32,17 +26,14 @@ export async function POST(req: Request) {
             );
         }
 
-        // 🔐 Generar tokens
-        const { accessToken, refreshToken } = generateTokens(user.id, user.userRole);
+        const { accessToken, refreshToken } = await generateTokens(user.id, user.userRole);
 
-        // 💾 Guardar refresh token
         await UserServices.saveRefreshToken(user.id, refreshToken);
 
-        // 🍪 Setear cookie HttpOnly
         await setRefreshTokenCookie(refreshToken);
         await setRoleAndSessionCookie(user.userRole);
 
-        // ✅ Response final
+
         return NextResponse.json({
             success: true,
             data: {
@@ -55,7 +46,7 @@ export async function POST(req: Request) {
                     userRole: user.userRole,
                 } as User,
                 accessToken,
-                accessTokenExpiresIn: '30m',
+                accessTokenExpiresIn: '15m',
             },
         });
     } catch (error: unknown) {

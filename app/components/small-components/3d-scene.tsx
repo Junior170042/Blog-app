@@ -9,7 +9,7 @@ import {
     Box,
     Preload
 } from '@react-three/drei'
-import { useRef, useState, useEffect } from 'react'
+import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useTheme } from 'next-themes'
@@ -93,13 +93,6 @@ function FloatingText() {
 
 export default function Scene3D() {
     const { theme } = useTheme();
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    if (!mounted) return null;
 
     return (
         <>

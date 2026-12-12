@@ -1,10 +1,11 @@
 
-import jwt from "jsonwebtoken";
 import * as UserServices from "@/app/api/services/user.service";
 import { generateTokens, handleError, setRoleAndSessionCookie } from "@/app/api/api_helpers";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET!;
+import { isJwtExpired, verifyJwt } from "@/app/lib/auth/jwt";
+import { UserPayload } from "@/app/types";
+import { envVars } from "@/app/lib/env";
 
 export async function POST() {
     try {
@@ -15,15 +16,19 @@ export async function POST() {
         }
 
         // Validar firma del refresh token
-        const decoded = jwt.verify(refreshTokenFromCookie, REFRESH_SECRET) as { userId: string, userRole: string };
+        const decoded = await verifyJwt<UserPayload>(refreshTokenFromCookie, envVars.jwtRefreshSecret);
 
         // Verificar que el token esté en DB (no revocado / no roto)
-        const isValid = await UserServices.validateRefreshToken(decoded.userId, refreshTokenFromCookie);
-        if (!isValid) {
+        const { isTokenValid, userRole } = await UserServices.validateRefreshToken(decoded.userId, refreshTokenFromCookie) as { isTokenValid: boolean, userRole: string | null };
+        if (!isTokenValid) {
             return NextResponse.json({ success: false, error: "Invalid refresh token" }, { status: 403 });
         }
+
+        if (!userRole) {
+            return NextResponse.json({ success: false, error: "Some error occurred with your account, please contact supports" }, { status: 403 });
+        }
         // Crear nuevo Access Token
-        const { accessToken } = generateTokens(decoded.userId, decoded.userRole);
+        const { accessToken } = await generateTokens(decoded.userId, userRole);
 
         const user = await UserServices.findById(decoded.userId);
 
@@ -32,11 +37,11 @@ export async function POST() {
         return NextResponse.json({
             success: true,
             accessToken,
-            accessTokenExpiresIn: "30m",
+            accessTokenExpiresIn: "15m",
             user
         });
     } catch (error: unknown) {
-        if (error instanceof Error && error.name === "TokenExpiredError") {
+        if (isJwtExpired(error)) {
             return NextResponse.json({ success: false, error: "Refresh token expired, please login again" }, { status: 403 });
         }
         return handleError(error, "refresh endpoint");

@@ -1,7 +1,7 @@
 
 import * as PostService from "@/app/api/services/post.service";
 import { NextResponse } from "next/server";
-import { handleError } from "../../api_helpers";
+import { handleError } from "@/app/api/api_helpers";
 export async function GET() {
     try {
         const posts = await PostService.getAllPosts();

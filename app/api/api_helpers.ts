@@ -1,6 +1,16 @@
 
-import jwt from "jsonwebtoken";
-import { NextResponse } from "next/server";
+"server-only";
+import { NextRequest, NextResponse } from "next/server";
+import { cookies } from 'next/headers'
+import { randomInt } from "node:crypto";
+import { ipAddress } from "@vercel/functions";
+import { signJwt } from "@/app/lib/auth/jwt";
+import { envVars } from "@/app/lib/env";
+
+export const generateSixDigitCode = () => {
+    return randomInt(100000, 1000000);
+}
+
 
 export function throwError(error: unknown) {
     if (error instanceof Error) {
@@ -15,13 +25,23 @@ export function throwError(error: unknown) {
     throw new Error("An unknown error occurred!");
 }
 
-export function generateTokens(userId: string, userRole: string) {
-    const accessToken = jwt.sign({ userId, userRole }, process.env.JWT_SECRET_KEY!, { expiresIn: "15m" });
-    const refreshToken = jwt.sign({ userId, userRole }, process.env.JWT_REFRESH_SECRET!, { expiresIn: "7d" });
+export async function generateTokens(userId: string, userRole: string): Promise<{ accessToken: string; refreshToken: string }> {
+    const accessToken = await signJwt({ userId, userRole }, envVars.jwtAccessSecret, "15m");
+    const refreshToken = await signJwt({ userId, userRole }, envVars.jwtRefreshSecret, "7d");
     return { accessToken, refreshToken };
 }
 
-import { cookies } from 'next/headers';
+export function getIPAddress(request: NextRequest) {
+    let ip = ipAddress(request);
+    if (!ip) {
+        const forwardedFor = request.headers.get('x-forwarded-for');
+        if (forwardedFor) {
+            ip = forwardedFor.split(',')[0].trim();
+        }
+    }
+    return ip ?? "Unknown";
+
+}
 
 export async function setRefreshTokenCookie(refreshToken: string) {
     const cookieStore = await cookies();

@@ -1,8 +1,10 @@
 import { throwError } from "../api_helpers";
 import bcrypt from "bcrypt";
 import { userSchema } from "../db/schema";
-import jwt from "jsonwebtoken";
-import { hasTimePassed } from "@/app/components/lib/utils";
+import { hasTimePassed } from "@/app/lib/utils";
+import { isJwtExpired, verifyJwt } from "@/app/lib/auth/jwt";
+import { envVars } from "@/app/lib/env";
+import { VerificationTokenPayload } from "@/app/types";
 export async function verifyUser(email: string) {
     try {
         const user = await userSchema().verifyUser(email);
@@ -34,10 +36,10 @@ export async function validateRefreshToken(userId: string, refreshToken: string)
     try {
         const user = await userSchema().findById(userId);
         if (!user || !user.refreshToken) {
-            return false;
+            return { isTokenValid: false, userRole: null };
         }
         const isTokenValid = await bcrypt.compare(refreshToken, user.refreshToken);
-        return isTokenValid;
+        return { isTokenValid, userRole: user.userRole };
     } catch (error: unknown) {
         throwError(error);
     }
@@ -76,7 +78,7 @@ export async function login(email: string, verificationCode: string) {
             throw new Error("Verification token is not found!");
         }
 
-        const { code, expireAt } = jwt.verify(user.verificationToken, process.env.JWT_VERIFY_SECRET!) as { code: string, expireAt: number };
+        const { code, expireAt } = await verifyJwt<VerificationTokenPayload>(user.verificationToken, envVars.jwtVerifySecret);
 
         if (hasTimePassed(expireAt, { minutes: 30 })) {
             throw new Error("Code expired!");
@@ -99,7 +101,7 @@ export async function login(email: string, verificationCode: string) {
             updatedAt: user.updatedAt,
         }
     } catch (error: unknown) {
-        if (error instanceof Error && error.name === "TokenExpiredError") {
+        if (isJwtExpired(error)) {
             throw new Error("Invalid code or code expired!");
         }
         throwError(error);

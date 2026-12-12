@@ -1,20 +1,20 @@
-import { throwError } from "../api_helpers";
+import { generateSixDigitCode, throwError } from "../api_helpers";
 import nodemailer from "nodemailer";
-
+import { envVars } from "@/app/lib/env";
 const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
-        user: process.env.GMAIL_USER!,
-        pass: process.env.GMAIL_PASSWORD!,
+        user: envVars.gmailUser,
+        pass: envVars.gmailPassword,
     },
 });
 
 export const sendVerificationCode = async (to: string) => {
     try {
-        const sixDigitCode = Math.floor(100000 + Math.random() * 900000);
-        const code = sixDigitCode.toString();
+        const code = String(generateSixDigitCode());
+
         await transporter.sendMail({
-            from: `postOneApp <${process.env.GMAIL_USER!}>`,
+            from: `postOneApp <${envVars.gmailUser}>`,
             to,
             subject: "Verification Code",
             text: `Your verification code is: ${code}`,

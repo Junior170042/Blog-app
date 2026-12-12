@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
 
 import * as UserServices from '@/app/api/services/user.service';
-import { deleteRoleAndSessionCookie, handleError } from '../../api_helpers';
+import { deleteRoleAndSessionCookie, handleError } from '@/app/api/api_helpers';
+import { envVars } from "@/app/lib/env";
+import { UserPayload } from '@/app/types';
+import { verifyJwt } from '@/app/lib/auth/jwt';
 
 export async function POST() {
     try {
@@ -29,11 +31,7 @@ export async function POST() {
         let userId: string | undefined;
 
         try {
-            const payload = jwt.verify(
-                refreshToken,
-                process.env.JWT_REFRESH_SECRET!
-            ) as { userId: string };
-
+            const payload = await verifyJwt<UserPayload>(refreshToken, envVars.jwtRefreshSecret);
             userId = payload.userId;
         } catch {
             return NextResponse.json({ success: true });

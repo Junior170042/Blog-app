@@ -1,8 +1,8 @@
 "use client";
-import { usePostContext } from "../context/postContext";
-import { PopulatedComment } from "../api/db/schema";
+import { usePostContext } from "@/app/context/postContext";
+import { PopulatedComment } from "@/app/api/db/schema";
 import Image from "next/image";
-import { normalizeImageSrc } from "../components/lib/utils";
+import { normalizeImageSrc } from "@/app/lib/utils";
 
 export default function PostDetailComponent({ id }: { id: string }) {
     const { getPostById } = usePostContext();

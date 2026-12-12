@@ -1,10 +1,10 @@
 "use client";
-import Hero3DComponent from '../components/heroComponent';
-import LoadingSpinner from '../components/loadings/loading-spinner';
+import Hero3DComponent from '@/app/components/heroComponent';
+import LoadingSpinner from '@/app/components/loadings/loading-spinner';
 import { showToast } from 'nextjs-toast-notify';
-import { toastOptions } from '../utils/datas';
-import { usePostContext } from '../context/postContext';
-import PostCard from '../components/PostCard';
+import { toastOptions } from '@/app/lib/toast';
+import { usePostContext } from '@/app/context/postContext';
+import PostCard from '@/app/components/PostCard';
 import { useEffect } from 'react';
 
 export default function HomePage() {

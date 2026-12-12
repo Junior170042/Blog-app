@@ -1,12 +1,12 @@
 "use client";
 import { useState, useTransition } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '@/app/context/AuthContext';
 import { Mail } from 'lucide-react';
-import { isEmail } from '../../utils/validator';
-import { toastOptions } from '../../utils/datas';
+import { loginRequestSchema, loginSchema, getFirstIssue } from '../../lib/validations/auth.schema';
 import { showToast } from "nextjs-toast-notify"
 import type { ApiResponse, LoginResponse } from '../../types';
-import { getErrorMessage } from '../lib/utils';
+import { getErrorMessage, } from '@/app/lib/utils';
+import { toastOptions } from '@/app/lib/toast';
 export default function LoginForm() {
     const [email, setEmail] = useState('');
     const [isPending, startTransition] = useTransition();
@@ -18,13 +18,9 @@ export default function LoginForm() {
         e.preventDefault();
         setError('');
 
-        if (!email) {
-            showToast.error("An email is required", toastOptions);
-            return;
-        }
-
-        if (!isEmail(email)) {
-            showToast.error("Invalid email address", toastOptions);
+        const parsed = loginRequestSchema.safeParse({ email });
+        if (!parsed.success) {
+            showToast.error(getFirstIssue(parsed.error), toastOptions);
             return;
         }
 
@@ -33,7 +29,7 @@ export default function LoginForm() {
 
                 const response = await fetch("/api/auth/loginrequest", {
                     method: "POST",
-                    body: JSON.stringify({ email }),
+                    body: JSON.stringify(parsed.data),
                 });
 
                 const result = await response.json() as ApiResponse<LoginResponse>;
@@ -63,18 +59,9 @@ export default function LoginForm() {
 
     function handleLogin() {
         setError('');
-        if (!code) {
-            showToast.error("A code is required", toastOptions);
-            return;
-        }
-
-        if (!isEmail(email)) {
-            showToast.error("Invalid email address", toastOptions);
-            return;
-        }
-
-        if (code.length < 6) {
-            showToast.error("Invalid code!", toastOptions);
+        const parsed = loginSchema.safeParse({ email, code });
+        if (!parsed.success) {
+            showToast.error(getFirstIssue(parsed.error), toastOptions);
             return;
         }
 
@@ -83,7 +70,7 @@ export default function LoginForm() {
 
                 const response = await fetch("/api/auth/login", {
                     method: "POST",
-                    body: JSON.stringify({ email, code: (code).trim() }),
+                    body: JSON.stringify(parsed.data),
                 });
 
                 const result = await response.json();

@@ -1,8 +1,8 @@
 "use client";
-import { toastOptions } from '../utils/datas';
+import { toastOptions } from '@/app/lib/toast';
 import { showToast } from 'nextjs-toast-notify';
 import React, { useState } from 'react';
-import { usePostContext } from '../context/postContext';
+import { usePostContext } from '@/app/context/postContext';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 

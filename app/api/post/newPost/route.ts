@@ -2,8 +2,10 @@
 import * as PostService from "@/app/api/services/post.service";
 import { handleError } from "@/app/api/api_helpers";
 import { NextRequest, NextResponse } from "next/server";
-import { requireRole } from "../../authorize";
+import { requireRole } from "@/app/api/authorize";
 import { UserRole } from "@/app/types";
+import { getFirstIssue } from "@/app/lib/validations/auth.schema";
+import { createPostSchema } from "@/app/lib/validations/post.schema";
 export async function POST(req: NextRequest) {
 
     try {
@@ -12,12 +14,11 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ success: false, error: validateRole.error }, { status: validateRole.status });
         }
 
-        const body = await req.json();
-        const { title, content, } = body;
-        if (!title || !content) {
-            return NextResponse.json({ success: false, error: "Missing required fields!" }, { status: 400 });
+        const validate = createPostSchema.safeParse(await req.json().catch(() => null));
+        if (!validate.success) {
+            return NextResponse.json({ success: false, error: getFirstIssue(validate.error) }, { status: 400 });
         }
-        const post = await PostService.createPost({ title, content, userId: validateRole.userId });
+        const post = await PostService.createPost({ title: validate.data.title, content: validate.data.content, userId: validateRole.userId });
         return NextResponse.json({ success: true, data: post });
     } catch (error) {
         return handleError(error, "newPost endpoint");

@@ -52,6 +52,4 @@ export function validateRateLimit(req: NextRequest, key: string, options = { lim
     if (!res.success) {
         throw new Error("Too many requests, please try again later.");
     }
-
-    console.log(res);
 }

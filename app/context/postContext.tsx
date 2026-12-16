@@ -42,7 +42,9 @@ export const PostProvider = ({ children }: { children: React.ReactNode }) => {
                 setError(result.error || "Error al agregar el post");
                 return
             }
-            setPosts((prev) => [...prev, result.data!].sort((a, b) => (b?.createdAt?.getTime() as number) - (a?.createdAt?.getTime() as number)));
+            if (result.data) {
+                setPosts((prev) => [result.data!, ...prev]);
+            }
         })
     }
 

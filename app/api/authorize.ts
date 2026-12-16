@@ -23,7 +23,7 @@ export async function requireRole(
             return { ok: false, status: 401, error: "Unauthorized" }
         }
 
-        if (!Object.values(roles).includes(userRole as UserRole)) {
+        if (!(roles).includes(userRole as UserRole)) {
             return { ok: false, status: 403, error: "Forbidden" }
         }
 

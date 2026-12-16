@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
             const verificationToken = await signJwt(
                 { email, code, expireAt, requestedAt },
                 envVars.jwtVerifySecret,
-                "7d"
+                "15m"
             );
             await UserServices.updateVerificationToken(email, verificationToken);
             return NextResponse.json({ success: true, message: "Code sent!" }, { status: 200 });

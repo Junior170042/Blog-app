@@ -9,6 +9,7 @@ const envSchema = {
     jwtRefreshSecret: z.string(),
     jwtVerifySecret: z.string(),
     databaseUrl: z.string(),
+    envirenment: z.enum(["development", "production"]).default("development"),
 }
 
 export const envVars = z.object(envSchema).parse({
@@ -19,4 +20,5 @@ export const envVars = z.object(envSchema).parse({
     jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,
     jwtVerifySecret: process.env.JWT_VERIFY_SECRET,
     databaseUrl: process.env.DATABASE_URL,
+    envirenment: process.env.NODE_ENV,
 });

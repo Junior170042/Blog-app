@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "../../authorize";
 import { UserRole } from "@/app/types";
 import { handleError } from "../../api_helpers";
+import { getFirstIssue } from "@/app/lib/validations/auth.schema";
+import { deletePostSchema } from "@/app/lib/validations/post.schema";
 
 export async function DELETE(req: NextRequest) {
     try {
@@ -12,21 +14,17 @@ export async function DELETE(req: NextRequest) {
             return NextResponse.json({ success: false, error: isallowed.error }, { status: isallowed.status });
         }
 
-        const { postId, userId } = await req.json();
-        if (!postId || postId === "" || !userId || userId === "") return NextResponse.json({ success: false, error: "Post id and user id are required!" }, { status: 400 });
-
-        if (userId !== isallowed.userId) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+        const validate = deletePostSchema.safeParse(await req.json().catch(() => null));
+        if (!validate.success) {
+            return NextResponse.json({ success: false, error: getFirstIssue(validate.error) }, { status: 400 });
+        }
+        const currentPost = await PostService.getPostById(validate.data.postId);
+        if (!currentPost?.id) return NextResponse.json({ success: false, error: "Post not found!" }, { status: 404 });
 
         if (isallowed.userRole !== UserRole.ADMIN) {
-
-            const currentPost = await PostService.getPostById(postId);
-            if (!currentPost?.id) return NextResponse.json({ success: false, error: "Post not found!" }, { status: 404 });
-
-            if (currentPost.userId !== userId) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+            if (currentPost.userId !== isallowed.userId) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
         }
-
-        const post = await PostService.deletePost(postId);
-        if (!post?.id) return NextResponse.json({ success: false, error: "Post not found!" }, { status: 404 });
+        const post = await PostService.deletePost(validate.data.postId);
 
         return NextResponse.json({ success: true, data: post }, { status: 200 });
     } catch (error: unknown) {
